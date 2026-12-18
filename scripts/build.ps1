@@ -1,9 +1,31 @@
+param(
+    [switch]$BuildOnly,
+    [string]$GamePath
+)
+
 $ErrorActionPreference = "Stop"
 
 $repo = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $repo "src"
 $out = Join-Path $repo "bin"
-$game = "D:\SteamLibrary\steamapps\common\Cities_Skylines"
+$game = $GamePath
+if (!$game) {
+    $candidates = @(
+        $env:CITIES_SKYLINES_PATH,
+        "D:\SteamLibrary\steamapps\common\Cities_Skylines",
+        "D:\Program Files (x86)\Steam\steamapps\common\Cities_Skylines",
+        (Join-Path ${env:ProgramFiles(x86)} "Steam\steamapps\common\Cities_Skylines"),
+        (Join-Path $env:ProgramFiles "Steam\steamapps\common\Cities_Skylines")
+    )
+    $game = $candidates |
+        Where-Object { $_ -and (Test-Path (Join-Path $_ "Cities_Data\Managed\ICities.dll")) } |
+        Select-Object -First 1
+}
+
+if (!$game) {
+    throw "Cities: Skylines was not found. Set CITIES_SKYLINES_PATH or pass -GamePath."
+}
+
 $managed = Join-Path $game "Cities_Data\Managed"
 $csc = "$env:WINDIR\Microsoft.NET\Framework\v3.5\csc.exe"
 
@@ -40,6 +62,11 @@ $target = Join-Path $out "SkylinesAgentBridge.dll"
 
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
+}
+
+if ($BuildOnly) {
+    Write-Host "Built $target"
+    return
 }
 
 $modDir = Join-Path $env:LOCALAPPDATA "Colossal Order\Cities_Skylines\Addons\Mods\SkylinesAgentBridge"

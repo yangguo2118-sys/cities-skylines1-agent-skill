@@ -106,7 +106,7 @@ namespace SkylinesAgentBridge
 
             if (request.Method == "GET" && request.Path == "/state/summary")
             {
-                return RunOnGameThread(request, GameState.BuildSummaryJson);
+                return RunOnGameThread(request, Survey.BuildSummaryJson);
             }
 
             if (request.Method == "GET" && request.Path == "/state/problems")
@@ -210,6 +210,7 @@ namespace SkylinesAgentBridge
                 return RunOnGameThread(request, delegate { return GameState.BuildBuildingPrefabsJson(service); });
             }
 
+            if (request.Method == "POST" && request.Path == "/state/survey") return RunOnGameThread(request, delegate { return Survey.Check(request.Body); });
             if (request.Method == "POST" && request.Path == "/commands/build-road")
             {
                 string body = request.Body;
@@ -304,6 +305,7 @@ namespace SkylinesAgentBridge
             }
 
             CommandResult result = bridge.Queue.RunSync(action, 10000);
+            if (request.Path.StartsWith("/state/")) return HttpResponse.Json(result.Ok ? 200 : 500, result.Json);
             bridge.Queue.RunSync(delegate
             {
                 AgentBridgeNotifier.Notify((result.Ok ? "API OK: " : "API FAIL: ") + DescribeRequest(request));

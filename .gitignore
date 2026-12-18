@@ -5,6 +5,8 @@ docs/.vitepress/cache/
 docs/.vitepress/dist/
 *.dll
 *.pdb
+__pycache__/
+*.pyc
 *.user
 *.suo
 *.cache

@@ -7,6 +7,16 @@ description: "Operate Cities: Skylines 1 through the Skylines Agent Bridge mod a
 
 Use this skill to control a running Cities: Skylines 1 city through the local Skylines Agent Bridge API.
 
+## Mayor Extension
+
+- Use `mayor.py` from this skill directory with Python 3.12. No MATLAB is required.
+- Run `watch --count 1` for a current snapshot, or `watch --count 60 --interval 10 --log city.jsonl` for history.
+- Compare `mayor.population`, `weeklyDelta`, `cashRaw`, and `deltaRaw` with the paused HUD before relying on their units. `citizens.count` is an internal counter.
+- Plan roads with `plan --center X Z --rows 2 --file PATH`, then run `check --file PATH`.
+- Use `build --sandbox-save --file PATH` only on a disposable paused copy with explicit construction authorization. It bypasses vanilla cost and placement checks.
+- Never retry a timed-out write automatically. After a partial failure, inspect the actual network and the saved checkpoint.
+- `/state/survey` is read-only. Close the game before running `scripts/build.ps1` to build and install the updated mod. Use `-BuildOnly` to compile without installing.
+
 ## Core Rules
 
 - Prefer API state over image recognition.
